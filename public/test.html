@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遗传算法测试套件</title>
+    <link rel="stylesheet" href="test.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 遗传算法测试套件</h1>
+            <p>算法正确性与性能综合测试平台</p>
+        </header>
+
+        <div class="controls">
+            <button id="runAllBtn" class="btn btn-primary">▶️ 运行所有测试</button>
+            <button id="runSelectedBtn" class="btn btn-secondary">▶️ 运行选中测试</button>
+            <button id="exportBtn" class="btn btn-info">📊 导出测试报告</button>
+            <button id="clearBtn" class="btn btn-danger">🗑️ 清空结果</button>
+        </div>
+
+        <div class="test-sections">
+            <div class="test-section">
+                <h2>🧬 单元测试</h2>
+                <div class="test-cases" id="unitTests">
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="selection" checked>
+                            选择算子测试
+                        </label>
+                        <p class="test-desc">验证轮盘赌选择、锦标赛选择的正确性和统计特性</p>
+                        <div class="test-result" id="selection-result"></div>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="crossover" checked>
+                            交叉算子测试
+                        </label>
+                        <p class="test-desc">验证PMX、单点交叉、算术交叉的正确性</p>
+                        <div class="test-result" id="crossover-result"></div>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="mutation" checked>
+                            变异算子测试
+                        </label>
+                        <p class="test-desc">验证交换变异、均匀变异的概率和效果</p>
+                        <div class="test-result" id="mutation-result"></div>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="fitness" checked>
+                            适应度计算测试
+                        </label>
+                        <p class="test-desc">验证各问题类型的适应度函数正确性</p>
+                        <div class="test-result" id="fitness-result"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>📊 参数影响分析</h2>
+                <div class="test-cases" id="paramTests">
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="mutationRate" checked>
+                            变异率影响分析
+                        </label>
+                        <p class="test-desc">测试不同变异率(0.001-0.1)对收敛速度和多样性的影响</p>
+                        <div class="test-result" id="mutationRate-result"></div>
+                        <canvas id="mutationRateChart" class="test-chart"></canvas>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="crossoverRate" checked>
+                            交叉率影响分析
+                        </label>
+                        <p class="test-desc">测试不同交叉率(0.3-0.95)对搜索性能的影响</p>
+                        <div class="test-result" id="crossoverRate-result"></div>
+                        <canvas id="crossoverRateChart" class="test-chart"></canvas>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="populationSize" checked>
+                            种群大小影响分析
+                        </label>
+                        <p class="test-desc">测试不同种群大小(20-200)对解质量和计算时间的影响</p>
+                        <div class="test-result" id="populationSize-result"></div>
+                        <canvas id="populationSizeChart" class="test-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>🎯 收敛性验证</h2>
+                <div class="test-cases" id="convergenceTests">
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="sphereConvergence" checked>
+                            Sphere函数收敛测试
+                        </label>
+                        <p class="test-desc">测试算法在Sphere单峰函数上的收敛能力</p>
+                        <div class="test-result" id="sphereConvergence-result"></div>
+                        <canvas id="sphereChart" class="test-chart"></canvas>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="rastriginConvergence" checked>
+                            Rastrigin函数收敛测试
+                        </label>
+                        <p class="test-desc">测试算法在Rastrigin多峰函数上的全局搜索能力</p>
+                        <div class="test-result" id="rastriginConvergence-result"></div>
+                        <canvas id="rastriginChart" class="test-chart"></canvas>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="tspConvergence" checked>
+                            TSP问题收敛测试
+                        </label>
+                        <p class="test-desc">测试TSP问题上的路径优化收敛性</p>
+                        <div class="test-result" id="tspConvergence-result"></div>
+                        <canvas id="tspChart" class="test-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>⚡ 性能基准测试</h2>
+                <div class="test-cases" id="performanceTests">
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="speedTest" checked>
+                            运算速度测试
+                        </label>
+                        <p class="test-desc">测量每代平均执行时间、个体评估速度</p>
+                        <div class="test-result" id="speedTest-result"></div>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="scalabilityTest" checked>
+                            可扩展性测试
+                        </label>
+                        <p class="test-desc">测试不同维度下的性能变化</p>
+                        <div class="test-result" id="scalabilityTest-result"></div>
+                        <canvas id="scalabilityChart" class="test-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="test-section">
+                <h2>⚖️ 多目标优化测试</h2>
+                <div class="test-cases" id="moTests">
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="paretoFront" checked>
+                            Pareto前沿测试
+                        </label>
+                        <p class="test-desc">验证NSGA-II的Pareto支配排序正确性</p>
+                        <div class="test-result" id="paretoFront-result"></div>
+                        <canvas id="paretoChart" class="test-chart"></canvas>
+                    </div>
+                    <div class="test-case">
+                        <label>
+                            <input type="checkbox" class="test-checkbox" data-test="crowdingDistance" checked>
+                            拥挤距离测试
+                        </label>
+                        <p class="test-desc">验证拥挤距离计算和多样性保持能力</p>
+                        <div class="test-result" id="crowdingDistance-result"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary-section">
+            <h2>📋 测试总结</h2>
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="totalTests">0</span>
+                    <span class="stat-label">总测试数</span>
+                </div>
+                <div class="stat-card passed">
+                    <span class="stat-value" id="passedTests">0</span>
+                    <span class="stat-label">通过</span>
+                </div>
+                <div class="stat-card failed">
+                    <span class="stat-value" id="failedTests">0</span>
+                    <span class="stat-label">失败</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="avgTime">0</span>
+                    <span class="stat-label">平均耗时(ms)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="genetic-algorithm.js"></script>
+    <script src="test.js"></script>
+</body>
+</html>

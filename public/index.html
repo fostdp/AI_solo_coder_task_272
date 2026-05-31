@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遗传算法优化器 - 专业版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 遗传算法优化器 - 专业版</h1>
+            <p>支持单目标/多目标优化 · 经典问题库 · 结果对比与导出</p>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="control-panel">
+                    <h2>📋 问题定义</h2>
+                    
+                    <div class="form-group">
+                        <label for="problemType">问题类型</label>
+                        <select id="problemType">
+                            <option value="tsp">旅行商问题 (TSP)</option>
+                            <option value="knapsack">背包问题</option>
+                            <option value="pathPlanning">路径规划</option>
+                            <option value="function">函数极值问题</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="problemPreset">经典问题库</label>
+                        <select id="problemPreset">
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+
+                    <div id="tspSettings" class="problem-settings">
+                        <div class="form-group">
+                            <label for="cityCount">城市数量: <span id="cityCountValue">10</span></label>
+                            <input type="range" id="cityCount" min="5" max="50" value="10">
+                        </div>
+                        <button id="generateCities" class="btn btn-secondary">生成随机城市</button>
+                    </div>
+
+                    <div id="knapsackSettings" class="problem-settings" style="display: none;">
+                        <div class="form-group">
+                            <label for="itemCount">物品数量: <span id="itemCountValue">10</span></label>
+                            <input type="range" id="itemCount" min="5" max="30" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="capacity">背包容量: <span id="capacityValue">100</span></label>
+                            <input type="range" id="capacity" min="50" max="500" value="100">
+                        </div>
+                        <button id="generateItems" class="btn btn-secondary">生成随机物品</button>
+                        <div id="itemList" class="item-list"></div>
+                    </div>
+
+                    <div id="pathSettings" class="problem-settings" style="display: none;">
+                        <div class="form-group">
+                            <label for="gridSize">网格大小: <span id="gridSizeValue">20</span></label>
+                            <input type="range" id="gridSize" min="10" max="30" value="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="pathLength">路径长度: <span id="pathLengthValue">25</span></label>
+                            <input type="range" id="pathLength" min="15" max="50" value="25">
+                        </div>
+                        <div class="form-group">
+                            <label for="obstacleCount">障碍物数量: <span id="obstacleCountValue">3</span></label>
+                            <input type="range" id="obstacleCount" min="0" max="10" value="3">
+                        </div>
+                        <button id="generateObstacles" class="btn btn-secondary">生成随机地图</button>
+                    </div>
+
+                    <div id="functionSettings" class="problem-settings" style="display: none;">
+                        <div class="form-group">
+                            <label for="functionType">目标函数</label>
+                            <select id="functionType">
+                                <option value="sphere">Sphere函数 (简单)</option>
+                                <option value="rastrigin">Rastrigin函数 (复杂)</option>
+                                <option value="ackley">Ackley函数 (多峰)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dimensions">维度: <span id="dimensionsValue">2</span></label>
+                            <input type="range" id="dimensions" min="2" max="20" value="2">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="multiObjective"> 启用多目标优化 (NSGA-II)
+                        </label>
+                        <small class="hint">同时优化多个目标，生成Pareto前沿</small>
+                    </div>
+
+                    <h2>⚙️ 遗传算法参数</h2>
+                    
+                    <div class="param-preset-buttons">
+                        <button class="param-preset active" data-preset="default">默认</button>
+                        <button class="param-preset" data-preset="fast">快速收敛</button>
+                        <button class="param-preset" data-preset="diversity">高多样性</button>
+                        <button class="param-preset" data-preset="balanced">平衡</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="populationSize">种群大小: <span id="populationSizeValue">50</span></label>
+                        <input type="range" id="populationSize" min="10" max="500" value="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mutationRate">变异率: <span id="mutationRateValue">0.01</span></label>
+                        <input type="range" id="mutationRate" min="0" max="0.2" step="0.001" value="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="crossoverRate">交叉率: <span id="crossoverRateValue">0.8</span></label>
+                        <input type="range" id="crossoverRate" min="0" max="1" step="0.01" value="0.8">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="generations">迭代次数: <span id="generationsValue">100</span></label>
+                        <input type="range" id="generations" min="10" max="1000" value="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="adaptiveParams" checked> 自适应参数调整
+                        </label>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="startBtn" class="btn btn-primary">▶️ 开始进化</button>
+                        <button id="pauseBtn" class="btn btn-warning" disabled>⏸️ 暂停</button>
+                        <button id="resetBtn" class="btn btn-danger">🔄 重置</button>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="saveBtn" class="btn btn-success">💾 保存结果</button>
+                        <button id="exportJsonBtn" class="btn btn-info">📄 导出 JSON</button>
+                        <button id="exportCsvBtn" class="btn btn-info">📊 导出 CSV</button>
+                    </div>
+                </div>
+
+                <div class="stats-panel">
+                    <h2>📊 实时统计</h2>
+                    <div class="stat-item">
+                        <span class="stat-label">当前代数:</span>
+                        <span id="currentGen" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">最佳适应度:</span>
+                        <span id="bestFitness" class="stat-value">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">平均适应度:</span>
+                        <span id="avgFitness" class="stat-value">-</span>
+                    </div>
+                    <div id="multiObjectiveStats" style="display: none;">
+                        <div class="stat-item">
+                            <span class="stat-label">Pareto解数量:</span>
+                            <span id="paretoCount" class="stat-value">-</span>
+                        </div>
+                    </div>
+                    <div id="problemSpecificStats">
+                        <div class="stat-item tsp-stat">
+                            <span class="stat-label">总距离:</span>
+                            <span id="totalDistance" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item knapsack-stat" style="display: none;">
+                            <span class="stat-label">总价值:</span>
+                            <span id="totalValue" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item knapsack-stat" style="display: none;">
+                            <span class="stat-label">总重量:</span>
+                            <span id="totalWeight" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item path-stat" style="display: none;">
+                            <span class="stat-label">路径长度:</span>
+                            <span id="pathDistance" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item path-stat" style="display: none;">
+                            <span class="stat-label">碰撞次数:</span>
+                            <span id="collisionCount" class="stat-value">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compare-panel">
+                    <h2>🔄 结果对比</h2>
+                    <div class="compare-controls">
+                        <button id="addToCompareBtn" class="btn btn-secondary">添加到对比</button>
+                        <button id="clearCompareBtn" class="btn btn-danger">清空</button>
+                    </div>
+                    <div id="compareList" class="compare-list">
+                        <div class="empty-message">暂无对比数据</div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="visualization">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="solution">🎯 解可视化</button>
+                    <button class="tab-btn" data-tab="fitness">📈 进化曲线</button>
+                    <button class="tab-btn" data-tab="pareto">⚖️ Pareto前沿</button>
+                    <button class="tab-btn" data-tab="compare">📊 结果对比</button>
+                </div>
+
+                <div class="tab-content active" id="solution-tab">
+                    <div class="canvas-container">
+                        <h2>当前最佳解</h2>
+                        <canvas id="solutionCanvas" width="600" height="450"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="fitness-tab">
+                    <div class="canvas-container">
+                        <h2>进化曲线</h2>
+                        <canvas id="fitnessCanvas" width="600" height="450"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="pareto-tab">
+                    <div class="canvas-container">
+                        <h2>Pareto前沿</h2>
+                        <canvas id="paretoCanvas" width="600" height="450"></canvas>
+                        <p class="hint">多目标优化时显示，红色点表示非支配解</p>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="compare-tab">
+                    <div class="canvas-container">
+                        <h2>结果对比图</h2>
+                        <canvas id="compareCanvas" width="600" height="450"></canvas>
+                        <div id="compareTable" class="compare-table"></div>
+                    </div>
+                </div>
+
+                <div class="history-panel">
+                    <h2>📜 历史记录</h2>
+                    <div id="historyList" class="history-list"></div>
+                </div>
+
+                <div class="param-tuning-panel">
+                    <h2>🔧 参数调优助手</h2>
+                    <div class="tuning-grid">
+                        <div class="tuning-item">
+                            <span class="tuning-label">收敛速度</span>
+                            <div class="tuning-bar">
+                                <div class="tuning-fill" id="convergenceSpeed" style="width: 50%;"></div>
+                            </div>
+                        </div>
+                        <div class="tuning-item">
+                            <span class="tuning-label">种群多样性</span>
+                            <div class="tuning-bar">
+                                <div class="tuning-fill" id="diversity" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="tuning-item">
+                            <span class="tuning-label">探索/开发平衡</span>
+                            <div class="tuning-bar">
+                                <div class="tuning-fill" id="exploration" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tuning-recommendations">
+                        <p id="paramRecommendation">调整参数观察算法性能变化</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="genetic-algorithm.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
